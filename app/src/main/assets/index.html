@@ -1,1 +1,114 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071d12">
+<title>World Horse Race</title>
+<style>
+:root{--bg:#071d12;--panel:#0d2c1b;--line:#286b40;--gold:#ffd34d;--muted:#a9c6b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#174b2b,#06170e 65%);color:#fff;font-family:system-ui,Arial,sans-serif}
+.app{width:min(100%,560px);margin:auto;padding:9px 9px 22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#0b2819;border:1px solid #2d7446;border-radius:15px}
+.brand{font-weight:900;letter-spacing:.3px;font-size:clamp(17px,5vw,23px)}.brand span{color:var(--gold)}.pill{font-size:10px;color:#c9e8d2;border:1px solid #387c4e;border-radius:30px;padding:5px 7px;white-space:nowrap}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.medal{background:linear-gradient(135deg,#183d29,#0c2418);border:1px solid #437d50;border-radius:11px;text-align:center;padding:7px 2px;min-width:0}
+.medal .rank{font-size:10px;color:var(--muted)}.medal strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.medal b{color:var(--gold);font-size:19px}
+.track{background:#123d23;border:2px solid #8b9e53;border-radius:13px;overflow:hidden;position:relative}
+.finish{position:absolute;right:5px;top:0;bottom:0;width:7px;z-index:5;background:repeating-linear-gradient(0deg,#fff 0 8px,#111 8px 16px)}
+.lane{height:51px;display:grid;grid-template-columns:31px 1fr 35px;align-items:center;position:relative;padding:0 7px;border-bottom:1px solid #ffffff22;background:linear-gradient(90deg,#286b39,#1b512d)}
+.lane:nth-child(even){background:linear-gradient(90deg,#1e5b31,#164626)}.lane:last-child{border:0}
+.flag{font-size:20px;z-index:3}.country{position:absolute;left:39px;top:3px;font-size:8px;letter-spacing:1px;color:#ffffff50;font-weight:800}
+.road{position:absolute;left:40px;right:47px;top:0;bottom:0;border-right:1px dashed #ffffff24}
+.runner{position:absolute;left:40px;right:47px;top:0;bottom:0;z-index:3}.horse{position:absolute;left:0;top:10px;font-size:25px;line-height:1;z-index:3;transform:translateX(-50%);transition:left .2s ease;filter:drop-shadow(0 2px 2px #06170e)}
+.score{z-index:3;text-align:right;font-weight:900;color:#ffe38a;font-size:14px;text-shadow:0 1px 3px #000}
+.trackfoot{display:flex;justify-content:space-between;color:#b9d6c1;font-size:10px;padding:6px 3px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+button{border:0;border-radius:11px;padding:11px 7px;font-weight:800;color:#082013;background:linear-gradient(#ffe58a,#ffbf36);font-size:13px}
+button.secondary{background:#17452a;color:#e5f6e9;border:1px solid #3c8150}button:active{transform:scale(.985)}
+.panel{margin-top:9px;background:#0b2819;border:1px solid #2b6940;border-radius:13px;padding:10px}
+.panel h3{margin:0 0 8px;font-size:13px}.hint{font-size:10px;color:#a9cbb3;line-height:1.5;margin:-3px 0 8px}
+.giftgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.gift{background:#143c25;color:#fff;border:1px solid #3a8050;padding:8px 5px;font-size:11px;text-align:left;display:flex;justify-content:space-between;gap:4px;align-items:center}
+.gift span{min-width:0}.gift small{display:block;color:#b8d5c0;font-weight:500;margin-top:2px}.gift b{color:#ffe38a;white-space:nowrap}
+.status{font-size:10px;color:#c1dfca;min-height:15px;margin-top:7px;text-align:center}
+.maprow{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid #ffffff16;font-size:11px}
+.maprow:last-child{border:0}.maprow label{color:#d9f0df}.maprow select{width:100%;background:#143c25;color:white;border:1px solid #438052;border-radius:7px;padding:6px;font-size:11px}
+.maprow .mapcontrols{display:grid;grid-template-columns:1fr 76px;gap:4px}
+#log{font-size:10px;color:#c9e8d2;max-height:65px;overflow:auto;line-height:1.6}
+.note{font-size:9px;color:#8fb49a;line-height:1.45;text-align:center;margin:10px 5px}
+@media(min-width:450px){.lane{height:54px}.giftgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><div class="app">
+<header><div class="brand">🌍 WORLD <span>HORSE RACE</span></div><div class="pill">10 COUNTRIES · 30 POINTS</div></header>
+<div class="top3" id="top3"></div>
+<div class="track" id="track"><div class="finish"></div></div>
+<div class="trackfoot"><span>START ◀</span><span>30 POINTS · FINISH 🏁</span></div>
+<div class="controls">
+<button id="start">▶ OPEN RACE</button><button class="secondary" id="reset">↻ RESET SCORES</button>
+</div>
+<div class="panel"><h3>🎁 GIFT TEST · SIMULATE A GIFT</h3>
+<div class="hint">Each gift is assigned to one country. Tap a gift to test its movement. No horse moves by itself.</div>
+<div class="giftgrid" id="giftgrid"></div><div class="status" id="status">Waiting for gifts. All horses are stationary.</div></div>
+<div class="panel"><h3>⚙️ GIFT → COUNTRY SETTINGS</h3>
+<div class="hint">Choose which gift moves each country and how many track points it adds. Set 1, 10 or 20 points per gift.</div>
+<div id="mapping"></div></div>
+<div class="panel"><h3>🏆 RECENT LAPS</h3><div id="log">No finishes yet.</div></div>
+<div class="note">Prototype 1.1 · Local test version. Gift buttons simulate gifts only; real TikTok LIVE connection is not included yet.</div>
+</div>
+<script>
+const countries=[
+ {n:"Algeria",f:"🇩🇿"},{n:"Morocco",f:"🇲🇦"},{n:"Tunisia",f:"🇹🇳"},{n:"Egypt",f:"🇪🇬"},{n:"Saudi Arabia",f:"🇸🇦"},
+ {n:"UAE",f:"🇦🇪"},{n:"Iraq",f:"🇮🇶"},{n:"Palestine",f:"🇵🇸"},{n:"Pakistan",f:"🇵🇰"},{n:"Afghanistan",f:"🇦🇫"}
+];
+const giftDefaults=[
+ {name:"Rose",emoji:"🌹",country:0,power:1},{name:"TikTok",emoji:"🎵",country:1,power:1},
+ {name:"GG",emoji:"🎮",country:2,power:1},{name:"Finger Heart",emoji:"🫰",country:3,power:1},
+ {name:"Perfume",emoji:"🧴",country:4,power:1},{name:"Cap",emoji:"🧢",country:5,power:1},
+ {name:"Sunglasses",emoji:"🕶️",country:6,power:1},{name:"Doughnut",emoji:"🍩",country:7,power:1},
+ {name:"Money Gun",emoji:"💸",country:8,power:10},{name:"Lion",emoji:"🦁",country:9,power:20}
+];
+const gifts=giftDefaults.map(x=>({...x}));
+const racers=countries.map((c,i)=>({...c,id:i,pos:0,score:0}));
+const track=document.getElementById('track');
+racers.forEach(r=>{
+ const lane=document.createElement('div');lane.className='lane';
+ lane.innerHTML=`<div class="flag">${r.f}</div><div class="country">${r.n.toUpperCase()}</div><div class="road"></div><div class="runner"><div class="horse" id="horse${r.id}">🐎</div></div><div class="score" id="score${r.id}">0</div>`;
+ track.appendChild(lane);
+});
+const giftgrid=document.getElementById('giftgrid'),mapping=document.getElementById('mapping');
+const status=document.getElementById('status');let log=[];
+function buildSettings(){
+ giftgrid.innerHTML='';mapping.innerHTML='';
+ gifts.forEach((g,i)=>{
+  const btn=document.createElement('button');btn.className='gift';
+  btn.innerHTML=`<span>${g.emoji} ${g.name}<small>${countries[g.country].f} ${countries[g.country].n}</small></span><b>+${g.power}</b>`;
+  btn.onclick=()=>applyGift(i);giftgrid.appendChild(btn);
+  const row=document.createElement('div');row.className='maprow';
+  row.innerHTML=`<label>${g.emoji} ${g.name}</label><div class="mapcontrols"><select aria-label="Country for ${g.name}" id="country${i}">${countries.map((c,j)=>`<option value="${j}" ${j===g.country?'selected':''}>${c.f} ${c.n}</option>`).join('')}</select><select aria-label="Power for ${g.name}" id="power${i}"><option value="1" ${g.power===1?'selected':''}>+1 point</option><option value="10" ${g.power===10?'selected':''}>+10 points</option><option value="20" ${g.power===20?'selected':''}>+20 points</option></select></div>`;
+  mapping.appendChild(row);
+  row.querySelector('#country'+i).onchange=e=>{g.country=Number(e.target.value);buildSettings();};
+  row.querySelector('#power'+i).onchange=e=>{g.power=Number(e.target.value);buildSettings();};
+ });
+}
+function render(){
+ racers.forEach(r=>{
+  const left= (r.pos/30)*100;
+  document.getElementById('horse'+r.id).style.left=`calc(${left}% + 40px)`;
+  document.getElementById('score'+r.id).textContent=r.score;
+ });
+ const sorted=[...racers].sort((a,b)=>b.score-a.score);
+ document.getElementById('top3').innerHTML=sorted.slice(0,3).map((r,i)=>`<div class="medal"><div class="rank">${['🥇 1ST','🥈 2ND','🥉 3RD'][i]}</div><strong>${r.f} ${r.n}</strong><b>${r.score}</b></div>`).join('');
+}
+function applyGift(i){
+ const g=gifts[i],r=racers[g.country];
+ r.pos+=g.power;
+ if(r.pos>=30){r.score+=Math.floor(r.pos/30);const laps=Math.floor(r.pos/30);r.pos=r.pos%30;log.unshift(`${r.f} ${r.n} completed ${laps} lap${laps>1?'s':''} · total ${r.score}`);log=log.slice(0,8);document.getElementById('log').innerHTML=log.join('<br>');}
+ status.textContent=`${g.emoji} ${g.name} → ${r.f} ${r.n} · +${g.power} track points`;
+ render();
+}
+document.getElementById('start').onclick=()=>{status.textContent='Race is open. Horses move only when a gift is received.';};
+document.getElementById('reset').onclick=()=>{racers.forEach(r=>{r.pos=0;r.score=0;});log=[];document.getElementById('log').textContent='No finishes yet.';status.textContent='Scores reset. Waiting for gifts.';render();};
+buildSettings();render();
+</script></body></html>
